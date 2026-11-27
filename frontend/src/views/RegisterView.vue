@@ -35,7 +35,14 @@
         <router-link to="/login">去登录</router-link>
       </div>
     </div>
-    <a class="contact" href="mailto:1225807604@qq.com">联系我们：1225807604@qq.com</a>
+    <div class="page-links">
+      <a
+        href="https://github.com/kelvins-io"
+        target="_blank"
+        rel="noopener noreferrer"
+      >kelvins-io</a>
+      <a href="mailto:1225807604@qq.com">联系我们：1225807604@qq.com</a>
+    </div>
   </div>
 </template>
 
@@ -140,18 +147,24 @@ async function onSubmit() {
   text-decoration: none;
 }
 
-.contact {
+.page-links {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 24px;
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
   font-size: 13px;
+}
+
+.page-links a {
   color: var(--muted);
   text-decoration: none;
 }
 
-.contact:hover {
+.page-links a:hover {
   color: var(--brand);
 }
 </style>
