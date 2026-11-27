@@ -17,3 +17,7 @@ jwt:
 log:
   level: info
   encoding: console
+
+mcp:
+  enabled: true
+  path: /mcp

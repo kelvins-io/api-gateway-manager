@@ -1,4 +1,4 @@
-.PHONY: deps up down backend frontend docker-up docker-down docker-build docker-logs
+.PHONY: deps up down backend frontend mcp docker-up docker-down docker-build docker-logs
 
 deps:
 	docker compose up -d postgres
@@ -24,3 +24,6 @@ backend:
 
 frontend:
 	cd frontend && npm run dev
+
+mcp:
+	cd backend && go run ./cmd/mcp

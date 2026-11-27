@@ -4,11 +4,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/kelvins-io/api-gateway-manager/internal/config"
 	"github.com/kelvins-io/api-gateway-manager/internal/database"
 	"github.com/kelvins-io/api-gateway-manager/internal/handler"
+	agmmcp "github.com/kelvins-io/api-gateway-manager/internal/mcp"
 	"github.com/kelvins-io/api-gateway-manager/internal/pkg/jwtutil"
 	"github.com/kelvins-io/api-gateway-manager/internal/pkg/logger"
 	"github.com/kelvins-io/api-gateway-manager/internal/router"
@@ -68,6 +70,20 @@ func main() {
 		APISvc:   apiSvc,
 		GroupSvc: groupSvc,
 	})
+
+	if cfg.MCP.Enabled {
+		mcpPath := cfg.MCP.Path
+		if mcpPath == "" {
+			mcpPath = "/mcp"
+		}
+		if !strings.HasPrefix(mcpPath, "/") {
+			mcpPath = "/" + mcpPath
+		}
+		exec := agmmcp.NewInProcessExecutor(r)
+		mcpHandler := agmmcp.NewStreamableHTTPHandler(exec)
+		r.Any(mcpPath, gin.WrapH(mcpHandler))
+		log.Info("mcp streamable http enabled", zap.String("path", mcpPath), zap.Int("tools", len(agmmcp.ToolNames())))
+	}
 
 	addr := fmt.Sprintf(":%d", cfg.Server.Port)
 	log.Info("server starting", zap.String("addr", addr))

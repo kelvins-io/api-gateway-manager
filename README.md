@@ -29,6 +29,7 @@ make docker-up
 |------|------|
 | 前端 | http://localhost:5373 |
 | 后端 API | http://localhost:10000 |
+| MCP (Streamable HTTP) | http://localhost:10000/mcp |
 | 健康检查 | http://localhost:10000/health |
 | PostgreSQL | localhost:15444 |
 
@@ -194,6 +195,45 @@ make frontend
 - 未启用认证的市场 API 可直接调试
 - 列表支持按 API 名称、认证类型搜索
 
+## MCP Server
+
+后端将现有 `/api/v1` REST 能力 **1:1** 暴露为 MCP Tools（约 70 个），权限仍走 JWT 与空间角色中间件。
+
+### Streamable HTTP（嵌入后端）
+
+- 默认端点：`http://localhost:10000/mcp`
+- 请求头携带登录后的 `Authorization: Bearer <jwt>`
+- 配置：`mcp.enabled` / `mcp.path`（环境变量 `AGM_MCP_ENABLED`、`AGM_MCP_PATH`）
+
+### stdio（本地 IDE）
+
+```bash
+# 先登录拿到 JWT，再启动
+make mcp
+# 或
+cd backend && AGM_BASE_URL=http://127.0.0.1:10000 AGM_TOKEN=<jwt> go run ./cmd/mcp
+```
+
+Cursor `mcp.json` 示例：
+
+```json
+{
+  "mcpServers": {
+    "api-gateway-manager": {
+      "command": "go",
+      "args": ["run", "./cmd/mcp"],
+      "cwd": "/path/to/api-gateway-manager/backend",
+      "env": {
+        "AGM_BASE_URL": "http://127.0.0.1:10000",
+        "AGM_TOKEN": "<login JWT>"
+      }
+    }
+  }
+}
+```
+
+也可用 `auth_login` / `auth_register` 工具获取 token。工具命名形如 `space_list`、`api_publish`、`consumer_sync`、`debug_proxy`，与 OpenAPI operation 对齐。
+
 ## 配置
 
 后端配置见 [backend/configs/config.yaml](backend/configs/config.yaml)：
@@ -201,7 +241,8 @@ make frontend
 - 服务端口默认 `10000`
 - 数据库默认：`agm / agm123 @ localhost:15444 / api_gateway_manager`
 - JWT secret 与过期时间可按需修改
-- 环境变量前缀 `AGM_`（如 `AGM_SERVER_PORT=10000`、`AGM_JWT_SECRET=...`）
+- MCP：`mcp.enabled`（默认 true）、`mcp.path`（默认 `/mcp`）
+- 环境变量前缀 `AGM_`（如 `AGM_SERVER_PORT=10000`、`AGM_JWT_SECRET=...`、`AGM_MCP_ENABLED=true`）
 
 前端页面访问前缀见 [frontend/.env.example](frontend/.env.example)：
 
@@ -220,10 +261,11 @@ make frontend
 
 ```
 ├── backend/           # Go 后端
-│   ├── cmd/server/
+│   ├── cmd/server/    # HTTP API + Streamable HTTP MCP
+│   ├── cmd/mcp/       # stdio MCP 适配器
 │   ├── configs/       # config.yaml（本地）/ config.docker.yaml（容器）
 │   ├── Dockerfile
-│   └── internal/
+│   └── internal/      # 含 mcp/（REST→MCP 工具映射）
 ├── frontend/          # Vue3 前端
 │   ├── Dockerfile
 │   └── nginx.conf     # 静态资源 + /api 反代
@@ -235,4 +277,4 @@ make frontend
 
 ## API 前缀
 
-后端 REST 接口统一前缀：`/api/v1`。前端开发服务器已将 `/api` 代理到 `http://localhost:10000`。
+后端 REST 接口统一前缀：`/api/v1`。前端开发服务器已将 `/api` 代理到 `http://localhost:10000`。MCP Streamable HTTP 默认挂载在 `/mcp`。

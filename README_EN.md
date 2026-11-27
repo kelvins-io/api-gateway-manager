@@ -29,6 +29,7 @@ After startup:
 |---------|-----|
 | Frontend | http://localhost:5373 |
 | Backend API | http://localhost:10000 |
+| MCP (Streamable HTTP) | http://localhost:10000/mcp |
 | Health check | http://localhost:10000/health |
 | PostgreSQL | localhost:15444 |
 
@@ -194,6 +195,44 @@ Open `http://localhost:5373`. The Vite dev server proxies `/api` to `http://loca
 - Unauthenticated market APIs can be debugged directly
 - List supports search by API name and auth type
 
+## MCP Server
+
+The backend exposes existing `/api/v1` REST operations as MCP Tools (1:1, ~70 tools). Auth and space roles still go through JWT middleware.
+
+### Streamable HTTP (embedded)
+
+- Default endpoint: `http://localhost:10000/mcp`
+- Send `Authorization: Bearer <jwt>` from login
+- Config: `mcp.enabled` / `mcp.path` (`AGM_MCP_ENABLED`, `AGM_MCP_PATH`)
+
+### stdio (local IDE)
+
+```bash
+make mcp
+# or
+cd backend && AGM_BASE_URL=http://127.0.0.1:10000 AGM_TOKEN=<jwt> go run ./cmd/mcp
+```
+
+Cursor `mcp.json` example:
+
+```json
+{
+  "mcpServers": {
+    "api-gateway-manager": {
+      "command": "go",
+      "args": ["run", "./cmd/mcp"],
+      "cwd": "/path/to/api-gateway-manager/backend",
+      "env": {
+        "AGM_BASE_URL": "http://127.0.0.1:10000",
+        "AGM_TOKEN": "<login JWT>"
+      }
+    }
+  }
+}
+```
+
+Use `auth_login` / `auth_register` to obtain a token. Tool names follow `{resource}_{action}` (e.g. `space_list`, `api_publish`, `consumer_sync`, `debug_proxy`).
+
 ## Configuration
 
 See [backend/configs/config.yaml](backend/configs/config.yaml):
@@ -201,7 +240,8 @@ See [backend/configs/config.yaml](backend/configs/config.yaml):
 - Server port defaults to `10000`
 - Database defaults: `agm / agm123 @ localhost:15444 / api_gateway_manager`
 - JWT secret and expiry are configurable
-- Env var prefix `AGM_` (e.g. `AGM_SERVER_PORT=10000`, `AGM_JWT_SECRET=...`)
+- MCP: `mcp.enabled` (default true), `mcp.path` (default `/mcp`)
+- Env var prefix `AGM_` (e.g. `AGM_SERVER_PORT=10000`, `AGM_JWT_SECRET=...`, `AGM_MCP_ENABLED=true`)
 
 Frontend page URL prefix: see [frontend/.env.example](frontend/.env.example):
 
@@ -220,10 +260,11 @@ Register after first startup. Example:
 
 ```
 ├── backend/           # Go backend
-│   ├── cmd/server/
+│   ├── cmd/server/    # HTTP API + Streamable HTTP MCP
+│   ├── cmd/mcp/       # stdio MCP adapter
 │   ├── configs/       # config.yaml (local) / config.docker.yaml (container)
 │   ├── Dockerfile
-│   └── internal/
+│   └── internal/      # includes mcp/ (REST→MCP tool mapping)
 ├── frontend/          # Vue 3 frontend
 │   ├── Dockerfile
 │   └── nginx.conf     # static assets + /api reverse proxy
@@ -235,4 +276,4 @@ Register after first startup. Example:
 
 ## API Prefix
 
-Backend REST APIs use the `/api/v1` prefix. The frontend dev server proxies `/api` to `http://localhost:10000`.
+Backend REST APIs use the `/api/v1` prefix. The frontend dev server proxies `/api` to `http://localhost:10000`. MCP Streamable HTTP is mounted at `/mcp` by default.

@@ -12,6 +12,7 @@ type Config struct {
 	Database DatabaseConfig `mapstructure:"database"`
 	JWT      JWTConfig      `mapstructure:"jwt"`
 	Log      LogConfig      `mapstructure:"log"`
+	MCP      MCPConfig      `mapstructure:"mcp"`
 }
 
 type ServerConfig struct {
@@ -45,6 +46,11 @@ type LogConfig struct {
 	Encoding string `mapstructure:"encoding"`
 }
 
+type MCPConfig struct {
+	Enabled bool   `mapstructure:"enabled"`
+	Path    string `mapstructure:"path"`
+}
+
 func Load(path string) (*Config, error) {
 	v := viper.New()
 	v.SetConfigFile(path)
@@ -52,6 +58,8 @@ func Load(path string) (*Config, error) {
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.AutomaticEnv()
 	bindEnvs(v)
+	v.SetDefault("mcp.enabled", true)
+	v.SetDefault("mcp.path", "/mcp")
 
 	if err := v.ReadInConfig(); err != nil {
 		return nil, fmt.Errorf("read config: %w", err)
@@ -60,6 +68,12 @@ func Load(path string) (*Config, error) {
 	var cfg Config
 	if err := v.Unmarshal(&cfg); err != nil {
 		return nil, fmt.Errorf("unmarshal config: %w", err)
+	}
+	if cfg.MCP.Path == "" {
+		cfg.MCP.Path = "/mcp"
+	}
+	if !strings.HasPrefix(cfg.MCP.Path, "/") {
+		cfg.MCP.Path = "/" + cfg.MCP.Path
 	}
 	return &cfg, nil
 }
@@ -70,6 +84,7 @@ func bindEnvs(v *viper.Viper) {
 		"database.host", "database.port", "database.user", "database.password", "database.dbname", "database.sslmode",
 		"jwt.secret", "jwt.expire_hours",
 		"log.level", "log.encoding",
+		"mcp.enabled", "mcp.path",
 	}
 	for _, key := range keys {
 		_ = v.BindEnv(key)
