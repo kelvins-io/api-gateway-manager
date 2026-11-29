@@ -11,6 +11,12 @@ fi
 noslash=${base%/}
 
 cat > /etc/nginx/conf.d/default.conf <<EOF
+upstream agm_backend {
+    server backend:10000 max_fails=2 fail_timeout=10s;
+    server backend-2:10000 max_fails=2 fail_timeout=10s;
+    keepalive 16;
+}
+
 server {
     listen 80;
     server_name _;
@@ -24,30 +30,36 @@ server {
     client_max_body_size 20m;
 
     location /api/ {
-        proxy_pass http://backend:10000;
+        proxy_pass http://agm_backend;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Connection "";
+        proxy_next_upstream error timeout http_502 http_503;
         proxy_connect_timeout 10s;
         proxy_read_timeout 60s;
     }
 
     location /health {
-        proxy_pass http://backend:10000/health;
+        proxy_pass http://agm_backend/health;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
+        proxy_set_header Connection "";
+        proxy_next_upstream error timeout http_502 http_503;
     }
 
     location /mcp {
-        proxy_pass http://backend:10000/mcp;
+        proxy_pass http://agm_backend/mcp;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_set_header Authorization \$http_authorization;
+        proxy_set_header Connection "";
+        proxy_next_upstream error timeout http_502 http_503;
         proxy_buffering off;
         proxy_read_timeout 3600s;
     }
