@@ -3,9 +3,26 @@ import { ElMessage } from 'element-plus'
 import type { ApiResponse } from '@/types'
 import router from '@/router'
 
-const apiBase = String(import.meta.env.VITE_API_BASE || '')
-  .trim()
-  .replace(/\/$/, '')
+// 局域网打开时沿用 VITE_API_BASE（例如 Kong 上的绝对地址）。
+// 页面从其他域名或 HTTPS 隧道打开时，该地址是内网 HTTP，手机会直接失败。
+// 这时改走当前站点的 /api/v1，由前端 Nginx 转发到后端。
+function resolveApiBase(): string {
+  const configured = String(import.meta.env.VITE_API_BASE || '')
+    .trim()
+    .replace(/\/$/, '')
+  if (!configured || typeof window === 'undefined') return configured
+  try {
+    const target = new URL(configured, window.location.origin)
+    const sameHost = target.hostname === window.location.hostname
+    const mixedContent = window.location.protocol === 'https:' && target.protocol === 'http:'
+    if (!sameHost || mixedContent) return ''
+    return configured
+  } catch {
+    return ''
+  }
+}
+
+const apiBase = resolveApiBase()
 const http = axios.create({
   baseURL: apiBase ? `${apiBase}/api/v1` : '/api/v1',
   timeout: 20000,
