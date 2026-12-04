@@ -1,5 +1,6 @@
 <template>
   <div class="auth-page">
+    <ThemeSwitch class="auth-theme" />
     <div class="auth-card">
       <div class="auth-brand">API GATEWAY</div>
       <h1>登录</h1>
@@ -41,6 +42,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { useUserStore } from '@/stores/user'
 
 const store = useUserStore()
@@ -79,7 +81,7 @@ async function onSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 72px 24px 64px;
   position: relative;
   color: var(--text);
   background:
@@ -151,5 +153,11 @@ async function onSubmit() {
 
 .page-links a:hover {
   color: var(--brand);
+}
+
+.auth-theme {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }
 </style>

@@ -1121,7 +1121,7 @@ async function removeHistory(row: DebugHistoryItem) {
   max-width: 520px;
 }
 .resp-section {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--app-line);
   padding-top: 12px;
 }
 .resp-head {

@@ -1,14 +1,14 @@
 <template>
   <el-container class="layout">
-    <el-aside width="220px" class="aside">
+    <el-aside width="240px" class="aside">
       <div class="brand">API Gateway Manager</div>
       <el-menu
         :key="menuKey"
         :default-active="active"
         router
         background-color="transparent"
-        text-color="#3b4a63"
-        active-text-color="#3b6dff"
+        :text-color="menuTextColor"
+        :active-text-color="menuActiveColor"
       >
         <el-menu-item index="/spaces">
           <el-icon><OfficeBuilding /></el-icon>
@@ -23,15 +23,38 @@
           <span>网关管理</span>
         </el-menu-item>
       </el-menu>
+      <div class="side-account">
+        <el-popover
+          v-model:visible="accountOpen"
+          placement="top-start"
+          trigger="click"
+          :width="216"
+          :show-arrow="false"
+          :offset="8"
+          popper-class="side-account-popper"
+        >
+          <div class="side-account-menu">
+            <div class="side-account-head">
+              <div class="side-account-title">{{ user?.username }}</div>
+              <div v-if="roleLabel" class="side-account-sub">{{ roleLabel }}</div>
+            </div>
+            <div class="side-account-block">
+              <ThemeSwitch v-if="accountOpen" variant="menu" />
+            </div>
+            <button type="button" class="side-account-logout" @click="onLogout">退出登录</button>
+          </div>
+          <template #reference>
+            <button type="button" class="side-account-trigger" :aria-expanded="accountOpen" aria-label="账号">
+              <span class="side-account-avatar" aria-hidden="true">{{ avatarText }}</span>
+              <span class="side-account-name">{{ user?.username }}</span>
+            </button>
+          </template>
+        </el-popover>
+      </div>
     </el-aside>
-    <el-container>
+    <el-container class="content">
       <el-header class="header">
         <div class="header-title">{{ title }}</div>
-        <div class="header-right">
-          <el-tag size="small" :type="isSystemAdmin ? 'danger' : 'info'">{{ roleLabel }}</el-tag>
-          <span class="username">{{ user?.username }}</span>
-          <el-button text type="danger" @click="onLogout">退出</el-button>
-        </div>
       </el-header>
       <el-main class="main">
         <router-view />
@@ -41,17 +64,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
+import ThemeSwitch from '@/components/ThemeSwitch.vue'
+import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
 
 const store = useUserStore()
+const theme = useThemeStore()
 const { user, isSystemAdmin } = storeToRefs(store)
 const route = useRoute()
 const router = useRouter()
+const accountOpen = ref(false)
 
-const menuKey = computed(() => `menu-${user.value?.role || 'none'}-${isSystemAdmin.value}`)
+const menuKey = computed(() => `menu-${user.value?.role || 'none'}-${isSystemAdmin.value}-${theme.resolved}`)
+const menuTextColor = computed(() => (theme.resolved === 'dark' ? '#c5cedb' : '#3b4a63'))
+const menuActiveColor = computed(() => (theme.resolved === 'dark' ? '#8eb0ff' : '#3b6dff'))
 
 const active = computed(() => {
   if (route.path.startsWith('/gateways')) return '/gateways'
@@ -81,6 +110,12 @@ const roleLabel = computed(() => {
   return map[user.value?.role || ''] || user.value?.role || ''
 })
 
+const avatarText = computed(() => [...(user.value?.username || '?')][0])
+
+watch(() => route.path, () => {
+  accountOpen.value = false
+})
+
 onMounted(async () => {
   try {
     await store.fetchMe()
@@ -98,8 +133,8 @@ function onLogout() {
 
 <style scoped>
 .layout {
-  height: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: transparent;
 }
 .aside {
@@ -107,36 +142,121 @@ function onLogout() {
   color: var(--app-sidebar-text);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #d7e4fb;
+  height: 100vh;
+  overflow: hidden;
+  border-right: 1px solid var(--app-sidebar-border);
 }
 .brand {
   padding: 20px 16px;
   font-weight: 700;
   font-size: 15px;
   line-height: 1.4;
-  color: #1f2a37;
-  border-bottom: 1px solid #d7e4fb;
+  color: var(--app-sidebar-heading);
+  border-bottom: 1px solid var(--app-sidebar-border);
+}
+.side-account {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 8px 16px 20px;
+  border-top: 1px solid var(--app-sidebar-border);
+}
+.side-account :deep(.el-tooltip__trigger) {
+  display: flex;
+  width: 100%;
+}
+.side-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.side-account-trigger:hover,
+.side-account-trigger[aria-expanded='true'] {
+  background: var(--app-nav-active);
+}
+.side-account-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.side-account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-account-head {
+  padding: 2px 4px 10px;
+}
+.side-account-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--app-text);
+}
+.side-account-sub {
+  margin-top: 2px;
+  color: var(--app-muted);
+  font-size: 12px;
+}
+.side-account-block {
+  padding: 10px 4px;
+  border-top: 1px solid var(--app-line);
+}
+.side-account-logout {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  border-radius: 0 0 8px 8px;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.side-account-logout:hover {
+  color: var(--app-danger);
+}
+.content {
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
 }
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  height: 60px;
+  background: var(--app-header-bg);
+  border-bottom: 1px solid var(--app-header-border);
+  color: var(--app-text);
 }
 .header-title {
   font-size: 18px;
   font-weight: 600;
 }
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.username {
-  color: #334155;
-}
 .main {
+  height: calc(100vh - 60px);
+  overflow: auto;
   padding: 20px;
   background: transparent;
 }
@@ -144,6 +264,9 @@ function onLogout() {
   background: transparent;
 }
 :deep(.el-menu) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   border-right: none;
   background: transparent;
 }

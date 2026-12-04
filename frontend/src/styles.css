@@ -1,13 +1,74 @@
 :root {
   --app-bg: #f4f6fb;
+  --app-text: #0f172a;
   --app-sidebar: #e8f1ff;
   --app-sidebar-text: #3b4a63;
+  --app-sidebar-heading: #1f2a37;
   --app-sidebar-active: #3b6dff;
+  --app-sidebar-border: #d7e4fb;
+  --app-header-bg: #ffffff;
+  --app-header-border: #e2e8f0;
+  --app-header-muted: #334155;
   --app-accent: #2563eb;
+  --app-line: #e2e8f0;
+  --app-panel: #ffffff;
+  --app-muted: #6b7280;
+  --app-nav-active: rgba(59, 109, 255, 0.08);
+  --app-menu-shadow: 0 12px 32px rgba(17, 24, 39, 0.12);
+  --app-danger: #dc2626;
   --app-bg-glow:
     radial-gradient(1200px 600px at 10% -10%, rgba(59, 109, 255, 0.18), transparent 55%),
     radial-gradient(900px 500px at 100% 0%, rgba(17, 24, 39, 0.08), transparent 50%),
     var(--app-bg);
+  color-scheme: light;
+}
+
+html.dark {
+  --app-bg: #121212;
+  --app-text: #e0e0e0;
+  --app-sidebar: #1e1e1e;
+  --app-sidebar-text: #c5cedb;
+  --app-sidebar-heading: #f3f4f6;
+  --app-sidebar-active: #8eb0ff;
+  --app-sidebar-border: #2c3340;
+  --app-header-bg: #252525;
+  --app-header-border: #333333;
+  --app-header-muted: #c5cedb;
+  --app-accent: #3b6dff;
+  --app-line: #2e2e2e;
+  --app-panel: #1e1e1e;
+  --app-muted: #a3a3a3;
+  --app-nav-active: rgba(59, 109, 255, 0.16);
+  --app-menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --app-danger: #f87171;
+  --app-bg-glow:
+    radial-gradient(1200px 600px at 10% -10%, rgba(59, 109, 255, 0.2), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(0, 0, 0, 0.45), transparent 50%),
+    var(--app-bg);
+  color-scheme: dark;
+}
+
+html.dark .auth-page {
+  --bg: #121212;
+  --panel: #1e1e1e;
+  --line: #2e2e2e;
+  --text: #e0e0e0;
+  --muted: #a3a3a3;
+  --brand: #8eb0ff;
+}
+
+html.dark .auth-card {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.side-account-popper.el-popover {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--app-line);
+  background: var(--app-panel);
+  color: var(--app-text);
+  box-shadow: var(--app-menu-shadow);
+  overflow: visible;
 }
 
 * {
@@ -21,7 +82,7 @@ body,
   height: 100%;
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--app-bg-glow);
-  color: #0f172a;
+  color: var(--app-text);
 }
 
 a {
