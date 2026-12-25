@@ -1,5 +1,5 @@
 <template>
-  <div class="auth-page">
+  <div class="auth-page" :style="{ '--auth-bg-image': `url(${authBgImage})` }">
     <ThemeSwitch class="auth-theme" />
     <div class="auth-card">
       <div class="auth-brand">API GATEWAY</div>
@@ -54,6 +54,9 @@ import { ElMessage } from 'element-plus'
 import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import { useUserStore } from '@/stores/user'
 
+// 放在 public 下，配合 Vite base，子路径部署时也能正确加载
+const authBgImage = `${import.meta.env.BASE_URL}auth-bg.jpeg`
+
 const store = useUserStore()
 const router = useRouter()
 const loading = ref(false)
@@ -99,10 +102,14 @@ async function onSubmit() {
   padding: 72px 24px 64px;
   position: relative;
   color: var(--text);
-  background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(59, 109, 255, 0.18), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(17, 24, 39, 0.08), transparent 50%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(180deg, rgba(10, 20, 35, 0.10), rgba(10, 20, 35, 0.30)),
+    var(--auth-bg-image);
+  background-size: cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 .auth-card {
@@ -112,7 +119,7 @@ async function onSubmit() {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 28px 28px 24px;
-  box-shadow: 0 12px 40px rgba(17, 24, 39, 0.06);
+  box-shadow: 0 18px 50px rgba(10, 20, 35, 0.24);
 }
 
 .auth-brand {
@@ -151,23 +158,30 @@ async function onSubmit() {
 
 .page-links {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 20px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(10, 20, 35, 0.38);
+  backdrop-filter: blur(6px);
   font-size: 13px;
 }
 
 .page-links a {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
   text-decoration: none;
 }
 
 .page-links a:hover {
-  color: var(--brand);
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .auth-theme {
