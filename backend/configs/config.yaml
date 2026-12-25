@@ -12,7 +12,7 @@ database:
 
 jwt:
   secret: api-gateway-manager-jwt-secret-change-me
-  expire_hours: 72
+  expire_hours: 1
 
 log:
   level: info
